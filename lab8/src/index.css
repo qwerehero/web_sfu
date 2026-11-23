@@ -1,0 +1,113 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font: 16px/1.4 Arial, Helvetica, sans-serif;
+  background: #f4f5f7;
+  color: #1c1e21;
+}
+
+.page { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
+h1 { margin: 24px 0 16px; }
+h2 { margin: 0 0 12px; }
+
+/* ---------- навигация ---------- */
+.main-nav, .sub-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+.main-nav { padding-bottom: 12px; border-bottom: 2px solid #d9dce1; }
+.sub-nav { margin-bottom: 20px; }
+.main-nav a, .sub-nav a {
+  padding: 8px 14px;
+  border-radius: 6px;
+  text-decoration: none;
+  color: #1c1e21;
+  background: #e6e8ec;
+}
+.main-nav a.active, .sub-nav a.active { background: #1c1e21; color: #fff; }
+.plain-link { color: inherit; text-decoration: none; }
+
+/* ---------- карточки и поля ---------- */
+.card {
+  background: #fff;
+  border: 1px solid #e1e3e8;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.field label { font-weight: 600; font-size: 14px; }
+input[type="text"], textarea {
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  border: 1px solid #b9bdc4;
+  border-radius: 6px;
+}
+input:focus, textarea:focus { outline: 2px solid #4c8bf5; border-color: #4c8bf5; }
+.invalid { border-color: #d32f2f !important; }
+.error-text { display: block; color: #d32f2f; font-size: 12px; margin-top: 2px; }
+
+/* ---------- кнопки ---------- */
+.btn {
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid #b9bdc4;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+.btn:hover { background: #eef0f3; }
+.btn-primary { background: #1c1e21; color: #fff; border-color: #1c1e21; }
+.btn-primary:hover { background: #3a3d42; }
+.btn-danger { color: #b3261e; border-color: #e0a9a5; }
+.btn-danger:hover { background: #fbeceb; }
+
+/* ---------- калькулятор ---------- */
+.calc-form {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 12px;
+  align-items: start;
+}
+.calc-form .field { margin-bottom: 0; }
+.calc-form .btn { margin-top: 24px; }
+.hint { color: #5f6368; font-size: 14px; }
+
+.calc-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border: 1px solid #e1e3e8;
+}
+.calc-table th, .calc-table td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid #e1e3e8;
+  vertical-align: top;
+}
+.calc-table th { background: #eef0f3; }
+.calc-table tbody tr:not(.editing):hover { background: #f7f8fa; cursor: pointer; }
+.calc-table tr.editing { background: #fffbe6; }
+.calc-table .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.empty { color: #5f6368; text-align: center; padding: 20px; }
+.total { text-align: right; font-size: 20px; margin-top: 16px; }
+
+/* ---------- посты ---------- */
+.post h3 { margin: 0 0 8px; }
+.post h3 a { color: #1a56c4; text-decoration: none; }
+.post h3 a:hover { text-decoration: underline; }
+.post-text { white-space: pre-wrap; word-break: break-word; }
+.post-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+time { color: #5f6368; font-size: 14px; }
+
+@media (max-width: 640px) {
+  .calc-form { grid-template-columns: 1fr; }
+  .calc-form .btn { margin-top: 0; }
+  .calc-table { font-size: 14px; }
+}
