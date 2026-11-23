@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Лабораторная 6 — форма с проверкой</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #fff; margin: 0; padding: 30px 12px; }
+    .container { max-width: 640px; margin: 0 auto; }
+
+    .reg-form {
+      background: #f3f3f3;
+      border: 1px solid #eee;
+      border-radius: 10px;
+      box-shadow: 2px 2px 6px rgb(0 0 0 / 50%);
+      padding: 15px;
+    }
+    .row { display: flex; align-items: flex-start; padding: 8px 0; }
+    .form-label { width: 35%; padding: 6px 15px 0 0; text-align: right; }
+    .form-control { width: 65%; }
+    .form-control input[type="text"],
+    .form-control select,
+    .form-control textarea {
+      width: 100%;
+      padding: 5px 10px;
+      border-radius: 5px;
+      border: 1px solid #bfbfbf;
+      font: inherit;
+    }
+    .form-control input[type="text"]:focus { border: 1px solid rgb(219, 89, 180); }
+    .form-control-radio, .form-control-check { margin-top: 4px; }
+
+    .error input[type="text"], .error select, .error textarea { border-color: red; }
+    .error-text { display: block; color: red; font-size: 12px; padding: 4px 2px; }
+
+    button {
+      width: 50%;
+      padding: 6px 10px;
+      border-radius: 5px;
+      border: 1px solid #bfbfbf;
+      background: #97f39f;
+      cursor: pointer;
+    }
+    button:hover { background: green; }
+    button:active { background: red; }
+
+    .result { margin-top: 20px; line-height: 1.6; }
+    .result h3 { margin: 0 0 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <form action="" method="post" name="reg_form" class="reg-form" id="reg_form" novalidate>
+
+      <div class="row" data-field="name">
+        <div class="form-label"><label for="name">Имя:</label></div>
+        <div class="form-control">
+          <input type="text" name="name" id="name" placeholder="Введите имя">
+        </div>
+      </div>
+
+      <div class="row" data-field="email">
+        <div class="form-label"><label for="email">Email:</label></div>
+        <div class="form-control">
+          <input type="text" name="email" id="email" placeholder="Введите Email">
+        </div>
+      </div>
+
+      <div class="row" data-field="phone">
+        <div class="form-label"><label for="phone">Телефон:</label></div>
+        <div class="form-control">
+          <input type="text" name="phone" id="phone" placeholder="+7 900 123-45-67">
+        </div>
+      </div>
+
+      <div class="row" data-field="education">
+        <div class="form-label"><label for="education">Образование:</label></div>
+        <div class="form-control">
+          <select name="education" id="education">
+            <option value="">Выберите образование</option>
+            <option value="Базовое">Базовое</option>
+            <option value="Среднее">Среднее</option>
+            <option value="Высшее">Высшее</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row" data-field="sex">
+        <div class="form-label"><label>Пол:</label></div>
+        <div class="form-control">
+          <div class="form-control-radio">
+            <input type="radio" name="sex" id="sex-m" value="Мужской">
+            <label for="sex-m">Мужской</label>
+          </div>
+          <div class="form-control-radio">
+            <input type="radio" name="sex" id="sex-f" value="Женский">
+            <label for="sex-f">Женский</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" data-field="hobby">
+        <div class="form-label"><label>Хобби:</label></div>
+        <div class="form-control">
+          <div class="form-control-check">
+            <input type="checkbox" name="hobby" id="hobby-1" value="Спорт">
+            <label for="hobby-1">Спорт</label>
+          </div>
+          <div class="form-control-check">
+            <input type="checkbox" name="hobby" id="hobby-2" value="Программирование">
+            <label for="hobby-2">Программирование</label>
+          </div>
+          <div class="form-control-check">
+            <input type="checkbox" name="hobby" id="hobby-3" value="Рисование">
+            <label for="hobby-3">Рисование</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" data-field="about">
+        <div class="form-label"><label for="about">О себе:</label></div>
+        <div class="form-control">
+          <textarea name="about" id="about" rows="5" placeholder="Пару слов о себе"></textarea>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="form-label"></div>
+        <div class="form-control">
+          <button type="submit">Отправить</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="result"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById("reg_form");
+    const resultDiv = document.querySelector(".result");
+
+    /* ---------- Правила проверки (каждое возвращает текст ошибки или "") ---------- */
+    function checkName(value) {
+      value = value.trim();
+      if (value === "") return "Заполните поле";
+      if (!/^[A-Za-zА-Яа-яЁё\s-]+$/.test(value)) return "Имя может содержать только буквы, пробел и дефис";
+      if (value.length < 2) return "Имя слишком короткое (минимум 2 буквы)";
+      if (value.length > 30) return "Имя слишком длинное (максимум 30 символов)";
+      return "";
+    }
+
+    function checkEmail(value) {
+      value = value.trim();
+      if (value === "") return "Заполните поле";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) return "Введите корректный email, например name@mail.ru";
+      return "";
+    }
+
+    function checkPhone(value) {
+      value = value.trim();
+      if (value === "") return "Заполните поле";
+      if (!/^\+?[0-9\s\-()]+$/.test(value)) return "Телефон может содержать только цифры, +, пробелы, скобки и дефис";
+      const digits = value.replace(/\D/g, "");
+      if (digits.length < 10 || digits.length > 12) return "В номере должно быть от 10 до 12 цифр";
+      return "";
+    }
+
+    function checkEducation(value) {
+      return value === "" ? "Выберите образование" : "";
+    }
+
+    function checkAbout(value) {
+      value = value.trim();
+      if (value === "") return "Заполните поле";
+      if (value.length < 10) return "Напишите о себе хотя бы 10 символов";
+      return "";
+    }
+
+    /* ---------- Вспомогательные функции ---------- */
+    function showError(fieldName, message) {
+      const row = document.querySelector(`[data-field="${fieldName}"]`);
+      const control = row.querySelector(".form-control");
+      const span = document.createElement("span");
+      span.className = "error-text";
+      span.textContent = message;
+      control.appendChild(span);
+      control.classList.add("error");
+    }
+
+    function clearErrors() {
+      document.querySelectorAll(".error-text").forEach(span => span.remove());
+      document.querySelectorAll(".error").forEach(el => el.classList.remove("error"));
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    /* ---------- Обработка отправки ---------- */
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      clearErrors();
+
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+      const phone = document.getElementById("phone").value;
+      const education = document.getElementById("education").value;
+      const about = document.getElementById("about").value;
+      const sexInput = document.querySelector('input[name="sex"]:checked');
+      const hobbies = Array.from(document.querySelectorAll('input[name="hobby"]:checked'))
+                           .map(item => item.value);
+
+      let hasError = false;
+      function validate(field, message) {
+        if (message) {
+          showError(field, message);
+          hasError = true;
+        }
+      }
+
+      validate("name", checkName(name));
+      validate("email", checkEmail(email));
+      validate("phone", checkPhone(phone));
+      validate("education", checkEducation(education));
+      validate("sex", sexInput ? "" : "Выберите пол");
+      validate("hobby", hobbies.length ? "" : "Выберите хотя бы одно хобби");
+      validate("about", checkAbout(about));
+
+      if (hasError) {
+        resultDiv.innerHTML = "";
+        return;
+      }
+
+      resultDiv.innerHTML =
+        "<h3>Данные успешно отправлены:</h3>" +
+        `Имя: ${escapeHtml(name.trim())}<br>` +
+        `Email: ${escapeHtml(email.trim())}<br>` +
+        `Телефон: ${escapeHtml(phone.trim())}<br>` +
+        `Образование: ${escapeHtml(education)}<br>` +
+        `Пол: ${escapeHtml(sexInput.value)}<br>` +
+        `Хобби: ${escapeHtml(hobbies.join(", "))}<br>` +
+        `О себе: ${escapeHtml(about.trim())}<br>`;
+
+      form.reset(); // очистка полей формы
+    });
+  </script>
+</body>
+</html>
