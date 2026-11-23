@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Лабораторная 5 — вариант 5</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 800px; margin: 30px auto; padding: 0 16px; }
+    h2 { margin-top: 32px; }
+    pre { background: #f4f4f4; padding: 12px; border-radius: 6px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Лабораторная работа 5, вариант 5</h1>
+  <p>Результаты также выводятся в консоль браузера (F12 → Console).</p>
+
+  <h2>Задание 1. Грибы</h2>
+  <pre id="out1"></pre>
+
+  <h2>Задание 2А. Сумма элементов от начала до последнего с отрицательным косинусом</h2>
+  <pre id="out2a"></pre>
+
+  <h2>Задание 2Б. Удаление элементов (нечётная сумма цифр целой части)</h2>
+  <pre id="out2b"></pre>
+
+  <h2>Задание 4. Палиндром</h2>
+  <pre id="out4"></pre>
+
+  <script>
+    // Вывод и в консоль, и на страницу
+    function print(id, text) {
+      console.log(text);
+      document.getElementById(id).textContent += text + "\n";
+    }
+
+    /* ---------- Задание 1: число + слово «гриб» с правильным окончанием ---------- */
+    function mushrooms(n) {
+      const lastTwo = Math.abs(n) % 100;
+      const last = Math.abs(n) % 10;
+      let word;
+      if (lastTwo >= 11 && lastTwo <= 14) word = "грибов";
+      else if (last === 1) word = "гриб";
+      else if (last >= 2 && last <= 4) word = "гриба";
+      else word = "грибов";
+      return n + " " + word;
+    }
+
+    for (const n of [0, 1, 2, 5, 11, 12, 17, 21, 22, 25, 101, 111, 114]) {
+      print("out1", mushrooms(n));
+    }
+
+    /* ---------- Задание 2А: без методов объекта Array ----------
+       Сумма элементов от начала до последнего элемента,
+       у которого cos(x) < 0 (включая сам этот элемент). */
+    function sumToLastNegativeCos(arr) {
+      let lastIndex = -1;
+      for (let i = 0; i < arr.length; i++) {
+        if (Math.cos(arr[i]) < 0) lastIndex = i;
+      }
+      if (lastIndex === -1) return 0; // таких элементов нет
+      let sum = 0;
+      for (let i = 0; i <= lastIndex; i++) {
+        sum += arr[i];
+      }
+      return sum;
+    }
+
+    const arrA = [1.5, 2, 0.3, 3.5, 1, 4, 0.5, 0.2];
+    print("out2a", "Массив: " + arrA.join(", "));
+    print("out2a", "Сумма: " + Number(sumToLastNegativeCos(arrA).toFixed(10)));
+
+    /* ---------- Задание 2Б: с методами объекта Array ----------
+       Удаляем элементы, у которых сумма цифр |целой части| нечётная. */
+    function digitSum(num) {
+      return String(num)
+        .split("")
+        .reduce((s, d) => s + Number(d), 0);
+    }
+
+    function removeOddDigitSum(arr) {
+      return arr.filter(x => digitSum(Math.abs(Math.trunc(x))) % 2 === 0);
+    }
+
+    const arrB = [12.5, -3.7, 45.1, 100.2, 7, -21.9, 0.4, 88.8, 111.1, -50];
+    print("out2b", "Было:  " + arrB.join(", "));
+    print("out2b", "Стало: " + removeOddDigitSum(arrB).join(", "));
+
+    /* ---------- Задание 4: палиндром ---------- */
+    function isPalindrome(word) {
+      const s = word.toLowerCase();
+      return s === s.split("").reverse().join("");
+    }
+
+    for (const w of ["шалаш", "Топот", "радар", "привет", "а"]) {
+      print("out4", w + ": " + (isPalindrome(w) ? "палиндром" : "не палиндром"));
+    }
+  </script>
+</body>
+</html>
