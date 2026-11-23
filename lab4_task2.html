@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Механические часы на CSS</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #2b2118;
+    }
+
+    .mechanism {
+      position: relative;
+      width: 520px;
+      height: 560px;
+    }
+
+    /* ---------- Корпус ---------- */
+    .clock {
+      position: absolute;
+      left: 110px;
+      top: 0;
+      width: 300px;
+      height: 560px;
+      border-radius: 150px 150px 14px 14px;
+      background: linear-gradient(90deg, #5a3a1e, #8a5a2b 50%, #5a3a1e);
+      border: 6px solid #3b2410;
+    }
+
+    /* ---------- Циферблат ---------- */
+    .face {
+      position: absolute;
+      left: 25px;
+      top: 25px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: #f6efdc;
+      border: 8px solid #c9a227;
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Деления: каждое — вертикальная палочка, повёрнутая вокруг центра циферблата */
+    .tick {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 4px;
+      height: 100%;
+      margin-left: -2px;
+    }
+    .tick::before {
+      content: "";
+      position: absolute;
+      top: 6px;
+      left: 0;
+      width: 100%;
+      height: 14px;
+      background: #3b2410;
+    }
+    .t1  { transform: rotate(30deg); }
+    .t2  { transform: rotate(60deg); }
+    .t3  { transform: rotate(90deg); }
+    .t4  { transform: rotate(120deg); }
+    .t5  { transform: rotate(150deg); }
+    .t6  { transform: rotate(180deg); }
+    .t7  { transform: rotate(210deg); }
+    .t8  { transform: rotate(240deg); }
+    .t9  { transform: rotate(270deg); }
+    .t10 { transform: rotate(300deg); }
+    .t11 { transform: rotate(330deg); }
+    .t12 { transform: rotate(0deg); }
+
+    /* ---------- Стрелки ---------- */
+    .hand {
+      position: absolute;
+      left: 50%;
+      bottom: 50%;
+      transform-origin: bottom center;
+      border-radius: 4px;
+      animation: rotate linear infinite;
+    }
+    .hour {
+      width: 8px;
+      height: 60px;
+      margin-left: -4px;
+      background: #3b2410;
+      animation-duration: 43200s; /* 12 часов */
+      animation-delay: -10800s;   /* стартовое положение: 3:00 */
+    }
+    .minute {
+      width: 6px;
+      height: 85px;
+      margin-left: -3px;
+      background: #3b2410;
+      animation-duration: 3600s;  /* 1 час */
+    }
+    .second {
+      width: 2px;
+      height: 95px;
+      margin-left: -1px;
+      background: #b3261e;
+      animation: rotate 60s steps(60) infinite; /* тик-так: 60 щелчков */
+    }
+    .center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      margin: -8px 0 0 -8px;
+      border-radius: 50%;
+      background: #c9a227;
+      border: 3px solid #3b2410;
+    }
+
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* ---------- Маятник ---------- */
+    .pendulum {
+      position: absolute;
+      left: 50%;
+      top: 290px;
+      width: 0;
+      height: 0;
+      animation: swing 2s ease-in-out infinite alternate;
+      transform-origin: top center;
+    }
+    .rod {
+      position: absolute;
+      left: -3px;
+      top: 0;
+      width: 6px;
+      height: 190px;
+      background: #c9a227;
+    }
+    .bob {
+      position: absolute;
+      left: -32px;
+      top: 175px;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffe27a, #c9a227 60%, #8a6d12);
+      border: 3px solid #6b4e0a;
+    }
+
+    @keyframes swing {
+      from { transform: rotate(-18deg); }
+      to   { transform: rotate(18deg); }
+    }
+
+    /* ---------- Шестерёнки ---------- */
+    .gear {
+      position: absolute;
+      border-radius: 50%;
+      /* зубцы: чередующиеся клинья */
+      background: repeating-conic-gradient(#b8860b 0deg 15deg, transparent 15deg 30deg);
+      animation: rotate 8s linear infinite;
+    }
+    .gear::before {
+      content: "";
+      position: absolute;
+      inset: 12%;
+      border-radius: 50%;
+      background: #b8860b;
+    }
+    .gear .hub {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 30%;
+      height: 30%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: #2b2118;
+      z-index: 1;
+    }
+    .gear-big {
+      left: -20px;
+      top: 300px;
+      width: 170px;
+      height: 170px;
+    }
+    .gear-small {
+      left: 125px;
+      top: 440px;
+      width: 100px;
+      height: 100px;
+      animation-direction: reverse;
+      animation-duration: 4.7s; /* вращается быстрее и в обратную сторону */
+    }
+  </style>
+</head>
+<body>
+  <div class="mechanism">
+
+    <!-- Шестерёнки -->
+    <div class="gear gear-big"><span class="hub"></span></div>
+    <div class="gear gear-small"><span class="hub"></span></div>
+
+    <!-- Корпус часов -->
+    <div class="clock">
+      <div class="face">
+        <i class="tick t1"></i><i class="tick t2"></i><i class="tick t3"></i>
+        <i class="tick t4"></i><i class="tick t5"></i><i class="tick t6"></i>
+        <i class="tick t7"></i><i class="tick t8"></i><i class="tick t9"></i>
+        <i class="tick t10"></i><i class="tick t11"></i><i class="tick t12"></i>
+
+        <div class="hand hour"></div>
+        <div class="hand minute"></div>
+        <div class="hand second"></div>
+        <div class="center"></div>
+      </div>
+
+      <!-- Маятник -->
+      <div class="pendulum">
+        <div class="rod"></div>
+        <div class="bob"></div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>
