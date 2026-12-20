@@ -3,246 +3,297 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Лабораторная 6 — форма с проверкой</title>
+  <title>Лабораторная работа 6 — Регистрация автомобиля</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: Arial, sans-serif; background: #fff; margin: 0; padding: 30px 12px; }
-    .container { max-width: 640px; margin: 0 auto; }
-
-    .reg-form {
-      background: #f3f3f3;
-      border: 1px solid #eee;
-      border-radius: 10px;
-      box-shadow: 2px 2px 6px rgb(0 0 0 / 50%);
-      padding: 15px;
+    body { margin: 0; padding: 24px 16px; background: #eef2f6; color: #1c2733; font: 14px/1.5 "Segoe UI", Arial, sans-serif; }
+    .container { max-width: 820px; margin: 0 auto; }
+    form { padding: 24px 28px; background: #fff; border-radius: 10px; box-shadow: 0 2px 10px rgba(28,39,51,.1); }
+    h1 { margin: 0 0 16px; font-size: 22px; color: #1f4e79; }
+    fieldset { margin: 0 0 20px; padding: 14px 18px 6px; border: 1px solid #c5d0db; border-radius: 8px; }
+    legend { padding: 0 8px; font-weight: bold; color: #1f4e79; }
+    .row { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 12px; }
+    .row > label:first-child, .row > .grp { flex: 0 0 210px; padding-top: 7px; }
+    .control { flex: 1; min-width: 0; }
+    input[type="text"], input[type="number"], input[type="tel"], input[type="email"], select, textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid #9aa8b6; border-radius: 6px; font: inherit;
     }
-    .row { display: flex; align-items: flex-start; padding: 8px 0; }
-    .form-label { width: 35%; padding: 6px 15px 0 0; text-align: right; }
-    .form-control { width: 65%; }
-    .form-control input[type="text"],
-    .form-control select,
-    .form-control textarea {
-      width: 100%;
-      padding: 5px 10px;
-      border-radius: 5px;
-      border: 1px solid #bfbfbf;
-      font: inherit;
+    input:focus, select:focus, textarea:focus { outline: 2px solid #e0b400; border-color: #1f4e79; }
+    textarea { min-height: 90px; resize: vertical; }
+    input[type="color"] { width: 56px; height: 34px; padding: 2px; border: 1px solid #9aa8b6; border-radius: 6px; }
+    input[type="range"] { width: 100%; }
+    .range-line { display: flex; align-items: center; gap: 12px; }
+    .opts { display: flex; flex-wrap: wrap; gap: 6px 18px; padding-top: 7px; }
+    .opts label { display: inline-flex; align-items: center; gap: 6px; }
+    .buttons { display: flex; justify-content: flex-end; gap: 12px; }
+    button { padding: 10px 22px; border: 0; border-radius: 6px; font: inherit; font-weight: bold; cursor: pointer; }
+    button[type="submit"] { background: #1f4e79; color: white; }
+    button[type="reset"] { background: #e6edf4; color: #1f4e79; }
+    button:hover { opacity: .88; }
+    .error input, .error select, .error textarea { border-color: #c62828; }
+    .error-text { display: block; margin-top: 4px; color: #c62828; font-size: 12px; }
+    .result { margin: 20px auto 0; padding: 16px 20px; background: #fff; border: 1px solid #c5d0db; border-radius: 8px; line-height: 1.7; overflow-wrap: anywhere; }
+    .result h2 { margin: 0 0 8px; color: #1f4e79; font-size: 18px; }
+    .result:empty { display: none; }
+    @media (max-width: 767px) {
+      body { padding: 0; background: #fff; }
+      form { padding: 16px; border-radius: 0; box-shadow: none; }
+      fieldset { padding: 12px 12px 2px; }
+      .row { flex-direction: column; gap: 5px; }
+      .row > label:first-child, .row > .grp { flex: auto; padding-top: 0; font-weight: bold; }
+      .buttons { flex-direction: column-reverse; }
+      button { width: 100%; padding: 14px; }
+      .result { margin: 16px; }
     }
-    .form-control input[type="text"]:focus { border: 1px solid rgb(219, 89, 180); }
-    .form-control-radio, .form-control-check { margin-top: 4px; }
-
-    .error input[type="text"], .error select, .error textarea { border-color: red; }
-    .error-text { display: block; color: red; font-size: 12px; padding: 4px 2px; }
-
-    button {
-      width: 50%;
-      padding: 6px 10px;
-      border-radius: 5px;
-      border: 1px solid #bfbfbf;
-      background: #97f39f;
-      cursor: pointer;
-    }
-    button:hover { background: green; }
-    button:active { background: red; }
-
-    .result { margin-top: 20px; line-height: 1.6; }
-    .result h3 { margin: 0 0 8px; }
   </style>
 </head>
 <body>
   <div class="container">
-    <form action="" method="post" name="reg_form" class="reg-form" id="reg_form" novalidate>
+    <form id="carForm" novalidate oninput="powerOut.value = power.value">
+      <h1>Регистрация автомобиля для продажи</h1>
 
-      <div class="row" data-field="name">
-        <div class="form-label"><label for="name">Имя:</label></div>
-        <div class="form-control">
-          <input type="text" name="name" id="name" placeholder="Введите имя">
-        </div>
-      </div>
-
-      <div class="row" data-field="email">
-        <div class="form-label"><label for="email">Email:</label></div>
-        <div class="form-control">
-          <input type="text" name="email" id="email" placeholder="Введите Email">
-        </div>
-      </div>
-
-      <div class="row" data-field="phone">
-        <div class="form-label"><label for="phone">Телефон:</label></div>
-        <div class="form-control">
-          <input type="text" name="phone" id="phone" placeholder="+7 900 123-45-67">
-        </div>
-      </div>
-
-      <div class="row" data-field="education">
-        <div class="form-label"><label for="education">Образование:</label></div>
-        <div class="form-control">
-          <select name="education" id="education">
-            <option value="">Выберите образование</option>
-            <option value="Базовое">Базовое</option>
-            <option value="Среднее">Среднее</option>
-            <option value="Высшее">Высшее</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="row" data-field="sex">
-        <div class="form-label"><label>Пол:</label></div>
-        <div class="form-control">
-          <div class="form-control-radio">
-            <input type="radio" name="sex" id="sex-m" value="Мужской">
-            <label for="sex-m">Мужской</label>
-          </div>
-          <div class="form-control-radio">
-            <input type="radio" name="sex" id="sex-f" value="Женский">
-            <label for="sex-f">Женский</label>
+      <fieldset>
+        <legend>Автомобиль</legend>
+        <div class="row" data-field="brand">
+          <label for="brand">Марка</label>
+          <div class="control">
+            <input type="text" id="brand" name="brand" list="brands" placeholder="Например, Toyota">
+            <datalist id="brands"><option value="Toyota"><option value="Volkswagen"><option value="Lada"><option value="Kia"><option value="BMW"></datalist>
           </div>
         </div>
-      </div>
-
-      <div class="row" data-field="hobby">
-        <div class="form-label"><label>Хобби:</label></div>
-        <div class="form-control">
-          <div class="form-control-check">
-            <input type="checkbox" name="hobby" id="hobby-1" value="Спорт">
-            <label for="hobby-1">Спорт</label>
-          </div>
-          <div class="form-control-check">
-            <input type="checkbox" name="hobby" id="hobby-2" value="Программирование">
-            <label for="hobby-2">Программирование</label>
-          </div>
-          <div class="form-control-check">
-            <input type="checkbox" name="hobby" id="hobby-3" value="Рисование">
-            <label for="hobby-3">Рисование</label>
+        <div class="row" data-field="model">
+          <label for="model">Модель</label>
+          <div class="control"><input type="text" id="model" name="model" placeholder="Модель автомобиля"></div>
+        </div>
+        <div class="row" data-field="year">
+          <label for="year">Год выпуска</label>
+          <div class="control"><input type="number" id="year" name="year" min="1950" max="2026" placeholder="Год выпуска"></div>
+        </div>
+        <div class="row" data-field="mileage">
+          <label for="mileage">Пробег, км</label>
+          <div class="control"><input type="number" id="mileage" name="mileage" min="0" step="1000" placeholder="Пробег"></div>
+        </div>
+        <div class="row" data-field="body">
+          <label for="body">Тип кузова</label>
+          <div class="control">
+            <select id="body" name="body">
+              <option value="">Выберите тип кузова</option>
+              <optgroup label="Легковые"><option>Седан</option><option>Хэтчбек</option><option>Универсал</option></optgroup>
+              <optgroup label="Внедорожники"><option>Кроссовер</option><option>Внедорожник</option><option>Пикап</option></optgroup>
+            </select>
           </div>
         </div>
-      </div>
-
-      <div class="row" data-field="about">
-        <div class="form-label"><label for="about">О себе:</label></div>
-        <div class="form-control">
-          <textarea name="about" id="about" rows="5" placeholder="Пару слов о себе"></textarea>
+        <div class="row">
+          <span class="grp">Коробка передач</span>
+          <div class="control opts">
+            <label><input type="radio" name="gearbox" value="Механика" checked> Механика</label>
+            <label><input type="radio" name="gearbox" value="Автомат"> Автомат</label>
+            <label><input type="radio" name="gearbox" value="Вариатор"> Вариатор</label>
+          </div>
         </div>
-      </div>
-
-      <div class="row">
-        <div class="form-label"></div>
-        <div class="form-control">
-          <button type="submit">Отправить</button>
+        <div class="row">
+          <label for="color">Цвет кузова</label>
+          <div class="control"><input type="color" id="color" name="color" value="#1f4e79"></div>
         </div>
+        <div class="row" data-field="vin">
+          <label for="vin">VIN-номер</label>
+          <div class="control"><input type="text" id="vin" name="vin" maxlength="17" placeholder="17 символов (необязательно)"></div>
+        </div>
+        <div class="row">
+          <label for="power">Мощность, л. с.</label>
+          <div class="control range-line">
+            <input type="range" id="power" name="power" min="50" max="500" step="10" value="150">
+            <output id="powerOut" name="powerOut" for="power">150</output>
+          </div>
+        </div>
+        <div class="row">
+          <span class="grp">Состояние</span>
+          <div class="control opts">
+            <label><input type="checkbox" name="cond" value="Не бит"> Не бит</label>
+            <label><input type="checkbox" name="cond" value="Один владелец"> Один владелец</label>
+            <label><input type="checkbox" name="cond" value="Сервисная книжка"> Сервисная книжка</label>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Цена и описание</legend>
+        <div class="row" data-field="price">
+          <label for="price">Цена, ₽</label>
+          <div class="control"><input type="number" id="price" name="price" min="1" step="1000" placeholder="Цена автомобиля"></div>
+        </div>
+        <div class="row">
+          <span class="grp">Торг</span>
+          <div class="control opts"><label><input type="checkbox" name="bargain"> Возможен торг</label></div>
+        </div>
+        <div class="row">
+          <label for="about">Описание</label>
+          <div class="control"><textarea id="about" name="about" placeholder="Описание автомобиля"></textarea></div>
+        </div>
+        <div class="row">
+          <label for="photos">Фотографии</label>
+          <div class="control"><input type="file" id="photos" name="photos" accept="image/*" multiple></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Контакты продавца</legend>
+        <div class="row" data-field="seller">
+          <label for="seller">Имя</label>
+          <div class="control"><input type="text" id="seller" name="seller" autocomplete="name" placeholder="Ваше имя"></div>
+        </div>
+        <div class="row" data-field="phone">
+          <label for="phone">Телефон</label>
+          <div class="control"><input type="tel" id="phone" name="phone" autocomplete="tel" placeholder="+7 900 123-45-67"></div>
+        </div>
+        <div class="row" data-field="email">
+          <label for="email">Email</label>
+          <div class="control"><input type="email" id="email" name="email" autocomplete="email" placeholder="name@mail.ru"></div>
+        </div>
+        <div class="row" data-field="agree">
+          <span class="grp">Согласие</span>
+          <div class="control opts"><label><input type="checkbox" id="agree" name="agree"> Согласен на обработку данных</label></div>
+        </div>
+      </fieldset>
+
+      <div class="buttons">
+        <button type="reset">Очистить</button>
+        <button type="submit">Разместить объявление</button>
       </div>
     </form>
-
-    <div class="result"></div>
+    <div class="result" id="result" aria-live="polite"></div>
   </div>
 
   <script>
-    const form = document.getElementById("reg_form");
-    const resultDiv = document.querySelector(".result");
+    const form = document.getElementById("carForm");
+    const result = document.getElementById("result");
 
-    /* ---------- Правила проверки (каждое возвращает текст ошибки или "") ---------- */
-    function checkName(value) {
+    function checkText(value, label) {
       value = value.trim();
-      if (value === "") return "Заполните поле";
-      if (!/^[A-Za-zА-Яа-яЁё\s-]+$/.test(value)) return "Имя может содержать только буквы, пробел и дефис";
-      if (value.length < 2) return "Имя слишком короткое (минимум 2 буквы)";
-      if (value.length > 30) return "Имя слишком длинное (максимум 30 символов)";
+      if (!value) return "Заполните поле";
+      if (value.length < 2) return label + " должно содержать минимум 2 символа";
       return "";
     }
 
-    function checkEmail(value) {
-      value = value.trim();
-      if (value === "") return "Заполните поле";
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) return "Введите корректный email, например name@mail.ru";
+    function checkYear(value) {
+      const year = Number(value);
+      if (!value) return "Укажите год выпуска";
+      if (!Number.isInteger(year) || year < 1950 || year > 2026) return "Укажите год от 1950 до 2026";
       return "";
     }
 
     function checkPhone(value) {
       value = value.trim();
-      if (value === "") return "Заполните поле";
-      if (!/^\+?[0-9\s\-()]+$/.test(value)) return "Телефон может содержать только цифры, +, пробелы, скобки и дефис";
+      if (!value) return "Заполните поле";
+      if (!/^\+?[0-9\s\-()]+$/.test(value)) return "Проверьте формат телефона";
       const digits = value.replace(/\D/g, "");
       if (digits.length < 10 || digits.length > 12) return "В номере должно быть от 10 до 12 цифр";
       return "";
     }
 
-    function checkEducation(value) {
-      return value === "" ? "Выберите образование" : "";
-    }
-
-    function checkAbout(value) {
+    function checkEmail(value) {
       value = value.trim();
-      if (value === "") return "Заполните поле";
-      if (value.length < 10) return "Напишите о себе хотя бы 10 символов";
-      return "";
+      if (!value) return "";
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value) ? "" : "Введите корректный email";
     }
 
-    /* ---------- Вспомогательные функции ---------- */
-    function showError(fieldName, message) {
-      const row = document.querySelector(`[data-field="${fieldName}"]`);
-      const control = row.querySelector(".form-control");
-      const span = document.createElement("span");
-      span.className = "error-text";
-      span.textContent = message;
-      control.appendChild(span);
-      control.classList.add("error");
+    function showError(field, message) {
+      const row = document.querySelector('[data-field="' + field + '"]');
+      if (!row) return;
+      const control = row.querySelector(".control");
+      row.classList.add("error");
+      const error = document.createElement("span");
+      error.className = "error-text";
+      error.textContent = message;
+      control.appendChild(error);
     }
 
     function clearErrors() {
-      document.querySelectorAll(".error-text").forEach(span => span.remove());
-      document.querySelectorAll(".error").forEach(el => el.classList.remove("error"));
+      document.querySelectorAll(".error-text").forEach(item => item.remove());
+      document.querySelectorAll(".error").forEach(item => item.classList.remove("error"));
     }
 
-    function escapeHtml(text) {
-      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[char]));
     }
 
-    /* ---------- Обработка отправки ---------- */
-    form.addEventListener("submit", function (event) {
+    form.addEventListener("submit", event => {
       event.preventDefault();
       clearErrors();
+      result.innerHTML = "";
 
-      const name = document.getElementById("name").value;
-      const email = document.getElementById("email").value;
+      const brand = document.getElementById("brand").value;
+      const model = document.getElementById("model").value;
+      const year = document.getElementById("year").value;
+      const body = document.getElementById("body").value;
+      const price = document.getElementById("price").value;
+      const seller = document.getElementById("seller").value;
       const phone = document.getElementById("phone").value;
-      const education = document.getElementById("education").value;
-      const about = document.getElementById("about").value;
-      const sexInput = document.querySelector('input[name="sex"]:checked');
-      const hobbies = Array.from(document.querySelectorAll('input[name="hobby"]:checked'))
-                           .map(item => item.value);
+      const email = document.getElementById("email").value;
+      const vin = document.getElementById("vin").value.trim();
+      const mileage = document.getElementById("mileage").value;
+      const agree = document.getElementById("agree").checked;
+      const photos = document.getElementById("photos").files;
+      const gearbox = form.querySelector('input[name="gearbox"]:checked').value;
+      const conditions = Array.from(form.querySelectorAll('input[name="cond"]:checked')).map(item => item.value);
+
+      const errors = {
+        brand: checkText(brand, "Марка"),
+        model: checkText(model, "Модель"),
+        year: checkYear(year),
+        body: body ? "" : "Выберите тип кузова",
+        price: !price || Number(price) <= 0 ? "Укажите цену больше нуля" : "",
+        seller: checkText(seller, "Имя"),
+        phone: checkPhone(phone),
+        email: checkEmail(email),
+        agree: agree ? "" : "Необходимо подтвердить согласие"
+      };
+
+      if (mileage !== "" && Number(mileage) < 0) errors.mileage = "Пробег не может быть отрицательным";
+      if (vin && !/^[A-HJ-NPR-Z0-9]{17}$/i.test(vin)) errors.vin = "VIN должен состоять из 17 символов (без I, O и Q)";
 
       let hasError = false;
-      function validate(field, message) {
+      Object.entries(errors).forEach(([field, message]) => {
         if (message) {
           showError(field, message);
           hasError = true;
         }
-      }
+      });
 
-      validate("name", checkName(name));
-      validate("email", checkEmail(email));
-      validate("phone", checkPhone(phone));
-      validate("education", checkEducation(education));
-      validate("sex", sexInput ? "" : "Выберите пол");
-      validate("hobby", hobbies.length ? "" : "Выберите хотя бы одно хобби");
-      validate("about", checkAbout(about));
+      if (hasError) return;
 
-      if (hasError) {
-        resultDiv.innerHTML = "";
-        return;
-      }
+      const color = document.getElementById("color").value;
+      const power = document.getElementById("power").value;
+      const bargain = form.querySelector('input[name="bargain"]').checked ? "Да" : "Нет";
+      const about = document.getElementById("about").value.trim();
 
-      resultDiv.innerHTML =
-        "<h3>Данные успешно отправлены:</h3>" +
-        `Имя: ${escapeHtml(name.trim())}<br>` +
-        `Email: ${escapeHtml(email.trim())}<br>` +
-        `Телефон: ${escapeHtml(phone.trim())}<br>` +
-        `Образование: ${escapeHtml(education)}<br>` +
-        `Пол: ${escapeHtml(sexInput.value)}<br>` +
-        `Хобби: ${escapeHtml(hobbies.join(", "))}<br>` +
-        `О себе: ${escapeHtml(about.trim())}<br>`;
+      result.innerHTML =
+        "<h2>Объявление успешно подготовлено!</h2>" +
+        "<strong>Автомобиль:</strong> " + escapeHtml(brand) + " " + escapeHtml(model) + "<br>" +
+        "<strong>Год выпуска:</strong> " + escapeHtml(year) + "<br>" +
+        "<strong>Пробег:</strong> " + (mileage ? escapeHtml(mileage) + " км" : "Не указан") + "<br>" +
+        "<strong>Тип кузова:</strong> " + escapeHtml(body) + "<br>" +
+        "<strong>Коробка передач:</strong> " + escapeHtml(gearbox) + "<br>" +
+        "<strong>Цвет:</strong> " + escapeHtml(color) + "<br>" +
+        "<strong>Мощность:</strong> " + escapeHtml(power) + " л. с.<br>" +
+        "<strong>Состояние:</strong> " + (conditions.length ? escapeHtml(conditions.join(", ")) : "Не указано") + "<br>" +
+        "<strong>Цена:</strong> " + escapeHtml(price) + " ₽<br>" +
+        "<strong>Торг:</strong> " + bargain + "<br>" +
+        "<strong>Описание:</strong> " + (about ? escapeHtml(about) : "Не указано") + "<br>" +
+        "<strong>Фотографий выбрано:</strong> " + photos.length + "<br>" +
+        "<strong>Продавец:</strong> " + escapeHtml(seller) + "<br>" +
+        "<strong>Телефон:</strong> " + escapeHtml(phone) + "<br>" +
+        "<strong>Email:</strong> " + (email ? escapeHtml(email) : "Не указан");
+      form.reset();
+      document.getElementById("powerOut").value = "150";
+    });
 
-      form.reset(); // очистка полей формы
+    form.addEventListener("reset", () => {
+      clearErrors();
+      result.innerHTML = "";
+      setTimeout(() => { document.getElementById("powerOut").value = "150"; }, 0);
     });
   </script>
 </body>
