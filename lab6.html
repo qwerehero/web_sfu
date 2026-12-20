@@ -219,6 +219,8 @@
       }[char]));
     }
 
+    let preserveResult = false;
+
     form.addEventListener("submit", event => {
       event.preventDefault();
       clearErrors();
@@ -244,14 +246,14 @@
         model: checkText(model, "Модель"),
         year: checkYear(year),
         body: body ? "" : "Выберите тип кузова",
-        price: !price || Number(price) <= 0 ? "Укажите цену больше нуля" : "",
+        price: !price || !Number.isFinite(Number(price)) || Number(price) <= 0 ? "Укажите корректную цену больше нуля" : "",
         seller: checkText(seller, "Имя"),
         phone: checkPhone(phone),
         email: checkEmail(email),
         agree: agree ? "" : "Необходимо подтвердить согласие"
       };
 
-      if (mileage !== "" && Number(mileage) < 0) errors.mileage = "Пробег не может быть отрицательным";
+      if (mileage !== "" && (!Number.isInteger(Number(mileage)) || Number(mileage) < 0)) errors.mileage = "Пробег должен быть целым неотрицательным числом";
       if (vin && !/^[A-HJ-NPR-Z0-9]{17}$/i.test(vin)) errors.vin = "VIN должен состоять из 17 символов (без I, O и Q)";
 
       let hasError = false;
@@ -286,13 +288,15 @@
         "<strong>Продавец:</strong> " + escapeHtml(seller) + "<br>" +
         "<strong>Телефон:</strong> " + escapeHtml(phone) + "<br>" +
         "<strong>Email:</strong> " + (email ? escapeHtml(email) : "Не указан");
+      preserveResult = true;
       form.reset();
+      preserveResult = false;
       document.getElementById("powerOut").value = "150";
     });
 
     form.addEventListener("reset", () => {
       clearErrors();
-      result.innerHTML = "";
+      if (!preserveResult) result.innerHTML = "";
       setTimeout(() => { document.getElementById("powerOut").value = "150"; }, 0);
     });
   </script>
